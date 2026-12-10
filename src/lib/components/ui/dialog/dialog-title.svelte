@@ -12,9 +12,6 @@
 <DialogPrimitive.Title
 	bind:ref
 	data-slot="dialog-title"
-	class={cn(
-		"font-mono tracking-[0.2em] text-base uppercase font-light underline decoration-border underline-offset-16 ",
-		className
-	)}
+	class={cn("font-mono text-base uppercase font-light", className)}
 	{...restProps}
 />

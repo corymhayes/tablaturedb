@@ -1,4 +1,14 @@
-import { pgTable, uuid, varchar, text, boolean, index, timestamp } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import {
+	boolean,
+	index,
+	pgTable,
+	text,
+	timestamp,
+	uniqueIndex,
+	uuid,
+	varchar
+} from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
 	id: text("id").primaryKey(),
@@ -72,29 +82,93 @@ export const verification = pgTable(
 	(table) => [index("verification_identifier_idx").on(table.identifier)]
 );
 
-// Tunings
-export const tunings = pgTable("tunings", {
-	id: uuid("id").defaultRandom().primaryKey(),
-	userId: text("user_id"),
-	name: varchar("name", { length: 100 }).notNull(),
-	createdAt: timestamp("created_at").defaultNow().notNull()
-});
+export const instruments = pgTable(
+	"instruments",
+	{
+		id: uuid("id").defaultRandom().primaryKey(),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		name: varchar("name", { length: 100 }).notNull(),
+		isDefault: boolean("is_default").default(false).notNull(),
+		createdAt: timestamp("created_at").defaultNow().notNull(),
+		updatedAt: timestamp("updated_at")
+			.defaultNow()
+			.$onUpdate(() => /* @__PURE__ */ new Date())
+			.notNull()
+	},
+	(table) => [
+		index("instruments_user_id_idx").on(table.userId),
+		uniqueIndex("instruments_user_name_unique").on(table.userId, sql`lower(${table.name})`),
+		uniqueIndex("instruments_one_default_per_user")
+			.on(table.userId)
+			.where(sql`${table.isDefault} = true`)
+	]
+);
 
-// Tablatures
-export const tablatures = pgTable("tablatures", {
-	id: uuid("id").defaultRandom().primaryKey(),
-	song: varchar("song", { length: 255 }).notNull(),
-	artist: varchar("artist", { length: 255 }),
-	tuningId: uuid("tuning_id").references(() => tunings.id, {
-		onDelete: "restrict"
-	}),
-	link: text("link"),
-	createdAt: timestamp("created_at").defaultNow().notNull(),
-	userId: text("user_id").notNull()
-});
+export const tunings = pgTable(
+	"tunings",
+	{
+		id: uuid("id").defaultRandom().primaryKey(),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
 
-export type InsertTab = typeof tablatures.$inferInsert;
-export type SelectTab = typeof tablatures.$inferSelect;
+		instrumentId: uuid("instrument_id")
+			.notNull()
+			.references(() => instruments.id, { onDelete: "cascade" }),
+		notes: varchar("notes", { length: 255 }).notNull(),
+		name: varchar("name", { length: 100 }).notNull(),
+		isDefault: boolean("is_default").default(false).notNull(),
+		createdAt: timestamp("created_at").defaultNow().notNull(),
+		updatedAt: timestamp("updated_at")
+			.defaultNow()
+			.$onUpdate(() => /* @__PURE__ */ new Date())
+			.notNull()
+	},
+	(table) => [
+		index("tunings_user_id_idx").on(table.userId),
+		index("tunings_instrument_id_idx").on(table.instrumentId),
+		uniqueIndex("tunings_instrument_name_unique").on(table.instrumentId, sql`lower(${table.name})`),
+		uniqueIndex("tunings_one_default_per_instrument")
+			.on(table.instrumentId)
+			.where(sql`${table.isDefault} = true`)
+	]
+);
+
+export const tablatures = pgTable(
+	"tablatures",
+	{
+		id: uuid("id").defaultRandom().primaryKey(),
+		song: varchar("song", { length: 255 }).notNull(),
+		artist: varchar("artist", { length: 255 }),
+		instrumentId: uuid("instrument_id").references(() => instruments.id, { onDelete: "restrict" }),
+		tuningId: uuid("tuning_id").references(() => tunings.id, {
+			onDelete: "restrict"
+		}),
+		link: text("link"),
+		isFavorite: boolean("is_favorite").default(false).notNull(),
+		createdAt: timestamp("created_at").defaultNow().notNull(),
+		updatedAt: timestamp("updated_at")
+			.defaultNow()
+			.$onUpdate(() => /* @__PURE__ */ new Date())
+			.notNull(),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" })
+	},
+	(table) => [
+		index("tablatures_user_id_idx").on(table.userId),
+		index("tablatures_instrument_id_idx").on(table.instrumentId),
+		index("tablatures_tuning_id_idx").on(table.tuningId)
+	]
+);
+
+export type InsertInstrument = typeof instruments.$inferInsert;
+export type SelectInstrument = typeof instruments.$inferSelect;
 
 export type InsertTuning = typeof tunings.$inferInsert;
 export type SelectTuning = typeof tunings.$inferSelect;
+
+export type InsertTab = typeof tablatures.$inferInsert;
+export type SelectTab = typeof tablatures.$inferSelect;

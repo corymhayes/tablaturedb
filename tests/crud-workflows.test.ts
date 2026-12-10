@@ -6,10 +6,11 @@ import { insertTab, insertTuning } from "../src/lib/server/db/queries/insert";
 import { selectTab, selectTabById, selectTuning } from "../src/lib/server/db/queries/select";
 import { deleteTab, deleteTuning } from "../src/lib/server/db/queries/delete";
 import { updateTab, updateTuning } from "../src/lib/server/db/queries/update";
-import { tablatures, tunings, user } from "../src/lib/server/db/schema";
+import { instruments, tablatures, tunings, user } from "../src/lib/server/db/schema";
 
 const createdUserIds: string[] = [];
 const createdTuningIds: string[] = [];
+const createdInstrumentIds: string[] = [];
 
 describe("tab CRUD workflows", () => {
 	let userId: string;
@@ -65,6 +66,7 @@ describe("tab CRUD workflows", () => {
 
 describe("tuning CRUD workflows", () => {
 	let userId: string;
+	let instrumentId: string;
 
 	beforeEach(async () => {
 		userId = `test-user-${randomUUID()}`;
@@ -76,11 +78,26 @@ describe("tuning CRUD workflows", () => {
 			email: `${userId}@example.com`,
 			emailVerified: true
 		});
+
+		const [instrument] = await testDb
+			.insert(instruments)
+			.values({
+				userId,
+				name: "Test Guitar",
+				isDefault: true
+			})
+			.returning({ id: instruments.id });
+
+		instrumentId = instrument.id;
+		createdInstrumentIds.push(instrument.id);
 	});
 
 	it("creates, reads, updates, and deletes a custom tuning", async () => {
 		const created = await insertTuning(testDb, {
 			name: "Test Tuning",
+			notes: "D A D G B E",
+			isDefault: false,
+			instrumentId,
 			userId
 		});
 
@@ -93,25 +110,18 @@ describe("tuning CRUD workflows", () => {
 		expect(visible.some((tuning) => tuning.id === created.id)).toBe(true);
 
 		const updated = await updateTuning(testDb, created.id, userId, {
-			name: "Updated Tuning",
-			userId
+			name: "Updated Tuning"
 		});
 
 		expect(updated).toHaveLength(1);
 
-		const renamed = await testDb
-			.select()
-			.from(tunings)
-			.where(eq(tunings.id, created.id));
+		const renamed = await testDb.select().from(tunings).where(eq(tunings.id, created.id));
 		expect(renamed[0].name).toBe("Updated Tuning");
 
 		const deleted = await deleteTuning(testDb, created.id, userId);
 		expect(deleted).toHaveLength(1);
 
-		const afterDelete = await testDb
-			.select()
-			.from(tunings)
-			.where(eq(tunings.id, created.id));
+		const afterDelete = await testDb.select().from(tunings).where(eq(tunings.id, created.id));
 		expect(afterDelete).toHaveLength(0);
 	});
 });
@@ -119,6 +129,10 @@ describe("tuning CRUD workflows", () => {
 afterAll(async () => {
 	if (createdTuningIds.length > 0) {
 		await testDb.delete(tunings).where(inArray(tunings.id, createdTuningIds));
+	}
+
+	if (createdInstrumentIds.length > 0) {
+		await testDb.delete(instruments).where(inArray(instruments.id, createdInstrumentIds));
 	}
 
 	if (createdUserIds.length > 0) {

@@ -15,6 +15,14 @@ const optionalUrl = z.preprocess(
 		.nullable()
 );
 
+const optionalTuningId = z
+	.string()
+	.trim()
+	.pipe(z.uuid("Invalid tuning"))
+	.nullable()
+	.optional()
+	.or(z.literal("").transform(() => null));
+
 export const loginSchema = z.object({
 	email: z.email(),
 	password: z.string().min(8, "Password must be at least 8 characters")
@@ -41,12 +49,7 @@ export const addTabSchema = z.object({
 		.max(255)
 		.transform((value) => value || null)
 		.optional(),
-	tuning: z
-		.string()
-		.trim()
-		.max(255)
-		.transform((value) => value || null)
-		.optional(),
+	tuning: optionalTuningId,
 	link: optionalUrl
 });
 
@@ -59,12 +62,7 @@ export const updateTabSchema = z.object({
 		.max(255)
 		.transform((value) => value || null)
 		.optional(),
-	tuning: z
-		.string()
-		.trim()
-		.max(255)
-		.transform((value) => value || null)
-		.optional(),
+	tuning: optionalTuningId,
 	link: optionalUrl
 });
 
@@ -103,12 +101,56 @@ export const changePasswordSchema = z
 	});
 
 export const addTuningSchema = z.object({
-	tuning: z.string().trim().min(1, "Tuning is required").max(50)
+	instrumentId: z.string().uuid("Choose an instrument"),
+	tuning: z.string().trim().min(1, "Tuning is required").max(50),
+	notes: z.string().trim().min(1, "Notes are required").max(255)
 });
 
 export const editTuningSchema = z.object({
 	id: z.string(),
 	name: z.string().trim().min(1, "Tuning name is required").max(50)
+});
+
+export const deleteTuningSchema = z.object({
+	id: z.string().uuid()
+});
+
+export const setDefaultTuningSchema = z.object({
+	id: z.string().uuid()
+});
+
+export const addInstrumentSchema = z.object({
+	instrument: z.string().trim().min(1, "Instrument is required").max(100)
+});
+
+export const editInstrumentSchema = z.object({
+	id: z.string().uuid(),
+	instrument: z.string().trim().min(1, "Instrument is required").max(100)
+});
+
+export const setDefaultInstrumentSchema = z.object({
+	id: z.string().uuid()
+});
+
+export const deleteInstrumentSchema = z.object({
+	id: z.string().uuid()
+});
+
+export const addManagedTuningSchema = z.object({
+	instrumentId: z.string().uuid(),
+	tuning: z.string().trim().min(1, "Tuning is required").max(100),
+	notes: z.string().trim().min(1, "Notes are required").max(255)
+});
+
+export const editManagedTuningSchema = z.object({
+	id: z.string().uuid(),
+	instrumentId: z.string().uuid(),
+	tuning: z.string().trim().min(1, "Tuning is required").max(100),
+	notes: z.string().trim().min(1, "Notes are required").max(255)
+});
+
+export const toggleFavoriteSchema = z.object({
+	id: z.string().uuid()
 });
 
 export type LoginSchema = typeof loginSchema;

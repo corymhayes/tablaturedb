@@ -1,15 +1,19 @@
 <script lang="ts">
+	import type { ForgotPasswordSchema } from "$lib/schema";
+	import type { SuperValidated, Infer } from "sveltekit-superforms";
+
 	import { untrack } from "svelte";
+	import { toast } from "svelte-sonner";
+	import { superForm } from "sveltekit-superforms";
+	import { zod4Client } from "sveltekit-superforms/adapters";
+
+	import { forgotPasswordSchema } from "$lib/schema";
+
+	import * as Dialog from "$lib/components/ui/dialog/index.js";
 	import * as Form from "$lib/components/ui/form";
 	import { Button, buttonVariants } from "$lib/components/ui/button/index.js";
-	import * as Dialog from "$lib/components/ui/dialog/index.js";
 	import { Input } from "$lib/components/ui/input/index.js";
 	import { Spinner } from "$lib/components/ui/spinner";
-	import { toast } from "svelte-sonner";
-
-	import { forgotPasswordSchema, type ForgotPasswordSchema } from "$lib/schema";
-	import { type SuperValidated, type Infer, superForm } from "sveltekit-superforms";
-	import { zod4Client } from "sveltekit-superforms/adapters";
 
 	let {
 		form: initialForm
@@ -46,7 +50,7 @@
 <Dialog.Root bind:open>
 	<button
 		type="button"
-		class="cursor-pointer text-sm font-light text-[#c8c8c8]"
+		class="cursor-pointer text-xs font-light text-foreground tracking-wider font-sans"
 		tabindex="-1"
 		onclick={() => (open = true)}
 	>
@@ -55,9 +59,11 @@
 	<Dialog.Content class="`sm:max-w-106.25">
 		<Dialog.Header>
 			<Dialog.Title>Forgot Password?</Dialog.Title>
-			<Dialog.Description>Enter your email to reset your password.</Dialog.Description>
+			<Dialog.Description class="font-sans"
+				>Enter your email to reset your password.</Dialog.Description
+			>
 		</Dialog.Header>
-		<form method="POST" action="?/forgotPassword" use:enhance class="space-y-4">
+		<form method="POST" action="?/forgotPassword" use:enhance class="mt-4 space-y-8">
 			<Form.Field {form} name="email">
 				<Form.Control>
 					{#snippet children({ props })}
@@ -67,14 +73,18 @@
 				</Form.Control>
 			</Form.Field>
 			<Dialog.Footer>
-				<Dialog.Close type="button" class={buttonVariants({ variant: "outline" })}>
+				<Dialog.Close type="button" class={[buttonVariants({ variant: "secondary" }), "w-24"]}>
 					Cancel
 				</Dialog.Close>
-				<Button type="submit" disabled={loading}>
+				<Button
+					type="submit"
+					disabled={loading}
+					class={[buttonVariants({ variant: "outline" }), "px-4"]}
+				>
 					{#if loading}
 						<Spinner />
 					{:else}
-						Request link
+						Send link
 					{/if}
 				</Button>
 			</Dialog.Footer>

@@ -1,18 +1,22 @@
 <script lang="ts">
+	import type { ForgotPasswordSchema, LoginSchema } from "$lib/schema";
+	import type { SuperValidated, Infer } from "sveltekit-superforms";
+
 	import { untrack } from "svelte";
+	import * as Sentry from "@sentry/sveltekit";
+	import { toast } from "svelte-sonner";
+	import { superForm } from "sveltekit-superforms";
+	import { zod4Client } from "sveltekit-superforms/adapters";
+
+	import { authClient } from "$routes/auth-client";
+	import { loginSchema } from "$lib/schema";
+
 	import * as Form from "$lib/components/ui/form";
 	import * as Card from "$lib/components/ui/card";
 	import * as Field from "$lib/components/ui/field";
 	import { Button } from "$lib/components/ui/button";
 	import { Input } from "$lib/components/ui/input";
 	import { Spinner } from "$lib/components/ui/spinner";
-	import { toast } from "svelte-sonner";
-	import * as Sentry from "@sentry/sveltekit";
-
-	import { loginSchema, type ForgotPasswordSchema, type LoginSchema } from "$lib/schema";
-	import { type SuperValidated, type Infer, superForm } from "sveltekit-superforms";
-	import { zod4Client } from "sveltekit-superforms/adapters";
-	import { authClient } from "$routes/auth-client";
 
 	import ForgotPassword from "./forgot-password.svelte";
 

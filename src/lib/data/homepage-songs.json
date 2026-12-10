@@ -1,0 +1,146 @@
+[
+	{
+		"id": "1",
+		"song": "Comfortably Numb",
+		"artist": "Pink Floyd",
+		"instrument": "Guitar",
+		"tuning": "Standard",
+		"link": "http://",
+		"isFavorite": false
+	},
+	{
+		"id": "2",
+		"song": "Another Brick in the Wall, Pt. 2",
+		"artist": "Pink Floyd",
+		"instrument": "Guitar",
+		"tuning": "Standard",
+		"link": null,
+		"isFavorite": true
+	},
+	{
+		"id": "3",
+		"song": "Shine on You Crazy Diamond (1-5)",
+		"artist": "Pink Floyd",
+		"instrument": "Guitar",
+		"tuning": "Standard",
+		"link": "http://",
+		"isFavorite": false
+	},
+	{
+		"id": "4",
+		"song": "Creeping Death",
+		"artist": "Metallica",
+		"instrument": "Guitar",
+		"tuning": "Standard",
+		"link": "http://",
+		"isFavorite": false
+	},
+	{
+		"id": "5",
+		"song": "Snow (Hey Oh)",
+		"artist": "Red Hot Chili Peppers",
+		"instrument": "Guitar",
+		"tuning": "Standard",
+		"link": "http://",
+		"isFavorite": false
+	},
+	{
+		"id": "6",
+		"song": "Closer to Home (I'm Your Captain)",
+		"artist": "Grand Funk Railroad",
+		"instrument": "Guitar",
+		"tuning": "Standard",
+		"link": "http://",
+		"isFavorite": false
+	},
+	{
+		"id": "7",
+		"song": "War Pigs",
+		"artist": "Black Sabbath",
+		"instrument": "Bass",
+		"tuning": "Standard",
+		"link": "https://tabs.ultimate-guitar.com/tab/black-sabbath/war-pigs-tabs-58414",
+		"isFavorite": false
+	},
+	{
+		"id": "8",
+		"song": "Unholy Confessions",
+		"artist": "Avenged Sevenfold",
+		"instrument": "Guitar",
+		"tuning": "Drop D",
+		"link": "http://",
+		"isFavorite": true
+	},
+	{
+		"id": "9",
+		"song": "You Won't Know",
+		"artist": "Brand New",
+		"instrument": "Guitar",
+		"tuning": "Standard",
+		"link": null,
+		"isFavorite": false
+	},
+	{
+		"id": "10",
+		"song": "Sugar",
+		"artist": "System of a Down",
+		"instrument": "Bass",
+		"tuning": "Drop C",
+		"link": "http://",
+		"isFavorite": false
+	},
+	{
+		"id": "11",
+		"song": "Toxicity",
+		"artist": "System of a Down",
+		"instrument": "Guitar",
+		"tuning": "Drop C",
+		"link": "http://",
+		"isFavorite": true
+	},
+	{
+		"id": "12",
+		"song": "In Keeping Secrets of Silent Earth: 3",
+		"artist": "Coheed and Cambria",
+		"instrument": "Guitar",
+		"tuning": "Standard",
+		"link": "http://",
+		"isFavorite": false
+	},
+	{
+		"id": "13",
+		"song": "Welcome Home",
+		"artist": "Coheed and Cambria",
+		"instrument": "Guitar",
+		"tuning": "Half Step Down",
+		"link": "http://",
+		"isFavorite": true
+	},
+	{
+		"id": "14",
+		"song": "Money for Nothing",
+		"artist": "Dire Straits",
+		"instrument": "Guitar",
+		"tuning": "Standard",
+		"link": null,
+		"isFavorite": false
+	},
+	{
+		"id": "15",
+		"song": "Landing on the Mountains of Megiddo",
+		"artist": "Down",
+		"instrument": "Guitar",
+		"tuning": "Whole Step Down",
+		"link": "http://",
+		"isFavorite": false
+	},
+	{
+		"id": "16",
+		"song": "Stairway to Heaven",
+		"artist": "Led Zeppelin",
+		"instrument": "Guitar",
+		"tuning": "Standard",
+		"link": null,
+		"isFavorite": false
+	}
+]

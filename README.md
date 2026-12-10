@@ -1,67 +1,15 @@
-# TablatureDB
+<p align="center">
+    <img src="./static/logo.png" alt="TablatureDB logo" width="350" />
+</p>
 
-A tablature management app built with Svelte 5, better-auth, Drizzle ORM, and Tailwind CSS 4.
+TablatureDB is a personal library for saving and organizing tab links from across the web. Keep the songs you want to learn easy to find, whether you’re browsing on desktop or mobile.
 
-## Stack
+## What you can do
 
-- **Framework**: Svelte 5 (runes mode)
-- **Auth**: better-auth (email/password + Google + GitHub OAuth)
-- **Database**: PostgreSQL via Neon + Drizzle ORM
-- **ORM**: Drizzle Kit (migrations, push, studio)
-- **Email**: Resend (verification, password reset, email change)
-- **Styling**: Tailwind CSS 4 + shadcn-svelte components
-- **Forms**: sveltekit-superforms + Zod 4
-- **Hosting**: Railway (adapter-node)
+- Save a tab with its song, artist, instrument, tuning, and link.
+- Organize tabs by instrument and tuning.
+- Search, sort, and filter your collection.
+- Favorite tabs for quick access.
+- Switch between table and card views.
 
-## Getting Started
-
-### Prerequisites
-
-- Node.js 20+
-- PostgreSQL database (Neon recommended)
-- Resend API key
-- Google OAuth credentials (optional)
-- GitHub OAuth credentials (optional)
-
-### Environment Variables
-
-```bash
-# Database
-DATABASE_URL="postgres://..."
-
-# Auth
-BETTER_AUTH_URL="http://localhost:5173"
-BETTER_AUTH_SECRET="..."
-
-# Resend
-RESEND_API_KEY="re_..."
-
-# OAuth (optional)
-GITHUB_CLIENT_ID="..."
-GITHUB_CLIENT_SECRET="..."
-GOOGLE_CLIENT_ID="..."
-GOOGLE_CLIENT_SECRET="..."
-```
-
-### Install & Run
-
-```bash
-npm install
-npm run db:push    # Create tables
-npm run dev        # Start dev server
-```
-
-### Scripts
-
-| Command             | Description                  |
-| ------------------- | ---------------------------- |
-| npm run dev         | Start dev server             |
-| npm run build       | Production build             |
-| npm run preview     | Preview production build     |
-| npm run check       | Type-check with svelte-check |
-| npm run lint        | Prettier + ESLint            |
-| npm run format      | Prettier format              |
-| npm run db:push     | Push schema to DB            |
-| npm run db:generate | Generate migration           |
-| npm run db:migrate  | Run migrations               |
-| npm run db:studio   | Open Drizzle Studio          |
+TablatureDB is being developed as a focused place to keep track of the tabs you want to play.

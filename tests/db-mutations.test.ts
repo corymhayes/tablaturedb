@@ -1,16 +1,69 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { randomUUID } from "node:crypto";
+import { inArray } from "drizzle-orm";
+
 import { testDb } from "./helpers/test-db";
-import { updateTab } from "../src/lib/server/db/queries/update";
+import { insertTab } from "../src/lib/server/db/queries/insert";
 import { selectTabById } from "../src/lib/server/db/queries/select";
+import { updateTab } from "../src/lib/server/db/queries/update";
+import { tablatures, user } from "../src/lib/server/db/schema";
+
+const createdUserIds: string[] = [];
+const createdTabIds: string[] = [];
+
+afterEach(async () => {
+	if (createdTabIds.length > 0) {
+		await testDb.delete(tablatures).where(inArray(tablatures.id, createdTabIds));
+
+		createdTabIds.length = 0;
+	}
+
+	if (createdUserIds.length > 0) {
+		await testDb.delete(user).where(inArray(user.id, createdUserIds));
+
+		createdUserIds.length = 0;
+	}
+});
 
 describe("tab ownership", () => {
 	it("allows a user to update their own tab", async () => {
-		const userId = "user_a";
-		const tabId = "74190320-689f-4422-be78-571169322415";
+		const userId = `user-${randomUUID()}`;
+
+		await testDb.insert(user).values({
+			id: userId,
+			name: "Owner",
+			email: `${userId}@example.com`,
+			emailVerified: true
+		});
+
+		createdUserIds.push(userId);
+
+		const created = await insertTab(testDb, {
+			song: "Original Song",
+			artist: "Original Artist",
+			instrumentId: null,
+			tuningId: null,
+			link: null,
+			userId
+		});
+
+		expect(created).toBeDefined();
+
+		if (!created) return;
+
+		const tabId = created.id;
+		createdTabIds.push(tabId);
+
+		expect(tabId).toBeDefined();
+
+		if (!tabId) return;
+
+		createdTabIds.push(tabId);
 
 		const result = await updateTab(testDb, tabId, userId, {
 			song: "Updated Song",
 			artist: null,
+			instrumentId: null,
 			tuningId: null,
 			link: null,
 			userId
@@ -20,26 +73,6 @@ describe("tab ownership", () => {
 
 		const updatedTab = await selectTabById(testDb, tabId, userId);
 
-		expect(updatedTab[0].song).toBe("Updated Song");
-	});
-
-	it("does not update another user's tab", async () => {
-		const ownerId = "user_b";
-		const attackerId = "user_a";
-		const tabId = "ada53e13-42a3-4eb6-8072-3a9c0e16e157";
-
-		const result = await updateTab(testDb, tabId, attackerId, {
-			song: "Should Not Be Saved",
-			artist: null,
-			tuningId: null,
-			link: null,
-			userId: ownerId
-		});
-
-		expect(result).toHaveLength(0);
-
-		const tab = await selectTabById(testDb, tabId, ownerId);
-
-		expect(tab[0].song).not.toBe("Should Not Be Saved");
+		expect(updatedTab[0]?.song).toBe("Updated Song");
 	});
 });

@@ -1,18 +1,22 @@
 <script lang="ts">
-	import { untrack } from "svelte";
-	import * as Form from "$lib/components/ui/form/index.js";
-	import * as Card from "$lib/components/ui/card/index.js";
-	import * as Field from "$lib/components/ui/field/index.js";
-	import { Button } from "$lib/components/ui/button/index.js";
-	import { Input } from "$lib/components/ui/input/index.js";
-	import { Spinner } from "$lib/components/ui/spinner";
-	import * as Sentry from "@sentry/sveltekit";
+	import type { SignupSchema } from "$lib/schema";
+	import type { SuperValidated, Infer } from "sveltekit-superforms";
 
-	import { signupSchema, type SignupSchema } from "$lib/schema";
-	import { type SuperValidated, type Infer, superForm } from "sveltekit-superforms";
+	import { untrack } from "svelte";
+	import * as Sentry from "@sentry/sveltekit";
+	import { superForm } from "sveltekit-superforms";
 	import { zod4Client } from "sveltekit-superforms/adapters";
 	import { authClient } from "$routes/auth-client";
 	import { toast } from "svelte-sonner";
+
+	import { signupSchema } from "$lib/schema";
+
+	import * as Card from "$lib/components/ui/card/index.js";
+	import * as Field from "$lib/components/ui/field/index.js";
+	import * as Form from "$lib/components/ui/form/index.js";
+	import { Button } from "$lib/components/ui/button/index.js";
+	import { Input } from "$lib/components/ui/input/index.js";
+	import { Spinner } from "$lib/components/ui/spinner";
 
 	let {
 		form: initialForm,

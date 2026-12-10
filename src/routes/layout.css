@@ -142,5 +142,6 @@
 	}
 	html {
 		@apply font-mono font-light;
+		scrollbar-gutter: stable;
 	}
 }

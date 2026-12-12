@@ -2,6 +2,8 @@
 	import type { SuperValidated, Infer } from "sveltekit-superforms";
 	import type { AddTuningSchema } from "$lib/schema.js";
 
+	import { invalidateAll } from "$app/navigation";
+
 	import { getContext } from "svelte";
 	import { toast } from "svelte-sonner";
 	import { superForm } from "sveltekit-superforms";
@@ -31,40 +33,57 @@
 	let loading = $state(false);
 
 	const formId = `add-tuning-${instanceId}`;
-	let pendingTuningId: string | undefined;
 
 	const form = superForm(addTuning, {
 		id: formId,
-		validators: zod4Client(addTuningSchema),
-		onSubmit() {
-			loading = true;
-		},
-		onResult({ result }) {
-			loading = false;
-			if (result.type === "success") {
-				pendingTuningId = result.data?.newTuningId;
-			}
-		},
-		onUpdated({ form: _form }) {
-			if (_form.message) {
-				toast.error(_form.message);
+		validators: zod4Client(addTuningSchema)
+	});
+
+	const { form: formData } = form;
+
+	async function handleSubmit(event: SubmitEvent) {
+		event.preventDefault();
+
+		const formElement = event.currentTarget as HTMLFormElement;
+		const parsed = addTuningSchema.safeParse(Object.fromEntries(new FormData(formElement)));
+
+		if (!parsed.success) {
+			toast.error(parsed.error.issues[0]?.message ?? "Check the tuning details and try again");
+			return;
+		}
+
+		loading = true;
+
+		try {
+			const response = await fetch("/api/tunings", {
+				method: "POST",
+				body: new FormData(formElement)
+			});
+
+			const result: {
+				message?: string;
+				tuning?: { id?: string };
+			} = await response.json();
+
+			if (!response.ok) {
+				toast.error(result.message ?? "Could not add the tuning. Please try again.");
 				return;
 			}
 
-			if (_form.valid) {
-				if (pendingTuningId) {
-					tuning = pendingTuningId;
-					pendingTuningId = undefined;
-				}
-
-				form.reset();
-				onOpenChange(false);
-				toast.success("Tuning added");
+			if (result.tuning?.id) {
+				tuning = result.tuning.id;
 			}
-		}
-	});
 
-	const { form: formData, enhance } = form;
+			form.reset();
+			onOpenChange(false);
+			await invalidateAll();
+			toast.success("Tuning added");
+		} catch {
+			toast.error("Could not add the tuning. Please try again.");
+		} finally {
+			loading = false;
+		}
+	}
 
 	$effect(() => {
 		$formData.instrumentId = instrumentId;
@@ -76,7 +95,7 @@
 		<Dialog.Header>
 			<Dialog.Title class="font-mono uppercase tracking-wider">Add tuning</Dialog.Title>
 		</Dialog.Header>
-		<form method="POST" action="?/addTuning" use:enhance class="flex flex-col gap-4">
+		<form onsubmit={handleSubmit} class="flex flex-col gap-4">
 			<input type="hidden" name="instrumentId" value={$formData.instrumentId} />
 			<Form.Field {form} name="tuning" class="spacy-y-1.5">
 				<Form.Control>

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { goto } from "$app/navigation";
+	import { goto, invalidateAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import { onMount } from "svelte";
+	import { setContext, untrack, onMount } from "svelte";
 
 	import * as Avatar from "$lib/components/ui/avatar";
 	import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
@@ -11,8 +11,24 @@
 
 	import SidebarNav from "$lib/components/sidebar-nav.svelte";
 	import LogOutAlert from "./log-out-alert.svelte";
+	import AddTab from "./tabs/add-tab.svelte";
 
 	let { data, children } = $props();
+
+	setContext(
+		"addTuning",
+		untrack(() => data.addTuningForm)
+	);
+
+	let showAddDialog = $state(false);
+
+	async function closeAddDialog(refresh = false) {
+		showAddDialog = false;
+
+		if (refresh) {
+			await invalidateAll();
+		}
+	}
 
 	const shortcutsStorageKey = $derived(`tablaturedb:shortcuts-enabled:${data.user.id}`);
 	let shortcutsEnabled = $state(false);
@@ -64,7 +80,7 @@
 			search.focus();
 		} else if (event.key.toLowerCase() === "n") {
 			event.preventDefault();
-			goto(resolve("/tabs?add=1"));
+			showAddDialog = true;
 		} else if (event.key.toLowerCase() === "f") {
 			event.preventDefault();
 			goto(resolve("/favorites"));
@@ -102,9 +118,7 @@
 				type="button"
 				variant="outline"
 				class="flex justify-start pl-4 my-6 text-xs tracking-wide font-light uppercase"
-				onclick={() => {
-					goto(resolve("/tabs?add=1"));
-				}}
+				onclick={() => (showAddDialog = true)}
 			>
 				<img src="/plus.svg" alt="add a tab" /> Add a tab
 			</Button>
@@ -196,4 +210,11 @@
 	</main>
 </Sidebar.Provider>
 
+<AddTab
+	{showAddDialog}
+	{closeAddDialog}
+	form={data.addTabForm}
+	tunings={data.tunings}
+	instruments={data.instruments}
+/>
 <LogOutAlert {showLogOutAlert} {closeLogOutAlert} />

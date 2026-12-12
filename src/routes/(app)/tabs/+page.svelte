@@ -15,7 +15,6 @@
 	import { Label } from "$lib/components/ui/label";
 
 	import { columns } from "./columns.ts";
-	import AddTab from "./add-tab.svelte";
 	import DataTable from "./data-table.svelte";
 	import TabCard from "./tab-card.svelte";
 	import WelcomeGuide from "./welcome-guide.svelte";
@@ -85,19 +84,6 @@
 	});
 	setContext("tunings", tuningsState);
 
-	let showAddDialog = $derived(
-		page.url.pathname === "/tabs" && page.url.searchParams.get("add") === "1"
-	);
-
-	const closeAddDialog = async (refresh = false) => {
-		await goto(resolve("/tabs"), {
-			invalidateAll: refresh,
-			replaceState: true,
-			keepFocus: true,
-			noScroll: true
-		});
-	};
-
 	onMount(() => {
 		viewMode = window.matchMedia("(max-width: 767px)").matches ? "card" : "table";
 	});
@@ -161,14 +147,6 @@
 		</section>
 	{/if}
 </div>
-
-<AddTab
-	{showAddDialog}
-	{closeAddDialog}
-	form={data.form}
-	tunings={data.tunings}
-	instruments={data.instruments}
-/>
 
 <WelcomeGuide userId={data.user.id} onboardingCompleted={data.onboardingCompleted} />
 

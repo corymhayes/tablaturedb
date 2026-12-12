@@ -104,7 +104,7 @@
 			class="p-4 border-b border-border flex justify-between min-w-0 items-center gap-3 sm:gap-1"
 		>
 			<div class="flex gap-2 min-w-0 flex-1 items-center">
-				<Favorite id={tab.id} isFavorite={tab.isFavorite} />
+				<Favorite id={tab.id} isFavorite={tab.isFavorite} iconClass="translate-y-0" />
 
 				{#if editing}
 					<Form.Field {form} name="song" class="min-w-0 flex-1">

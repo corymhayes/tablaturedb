@@ -27,8 +27,12 @@
 		"instruments",
 		untrack(() => data.instruments)
 	);
+	setContext(
+		"addTuning",
+		untrack(() => data.addTuningForm)
+	);
 
-	const tuningsState = { items: data.tunings };
+	const tuningsState = $state<{ items: PageData["tunings"] }>({ items: [] });
 	setContext(
 		"tunings",
 		untrack(() => tuningsState)
@@ -74,6 +78,10 @@
 	});
 
 	let searchTerm = $state("");
+
+	$effect(() => {
+		tuningsState.items = data.tunings;
+	});
 
 	onMount(() => {
 		viewMode = window.matchMedia("(max-width: 767px)").matches ? "card" : "table";

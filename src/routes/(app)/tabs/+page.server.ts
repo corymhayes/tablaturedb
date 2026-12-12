@@ -7,20 +7,12 @@ import { fail, message, superValidate } from "sveltekit-superforms";
 
 import { auth } from "$lib/server/auth";
 import {
-	addTabSchema,
 	addTuningSchema,
 	completeOnboardingSchema,
 	editTuningSchema,
 	updateTabSchema
 } from "$lib/schema";
-import { insertTab, insertTuning } from "$lib/server/db/queries/insert";
-import {
-	selectInstruments,
-	selectTab,
-	selectTuning,
-	selectTuningById,
-	selectUniqueTuning
-} from "$lib/server/db/queries/select";
+import { selectInstruments, selectTab, selectTuning } from "$lib/server/db/queries/select";
 import { updateTuning } from "$lib/server/db/queries/update";
 import { deleteTuning } from "$lib/server/db/queries/delete";
 import { db } from "$lib/server/db";
@@ -33,7 +25,6 @@ export const load: PageServerLoad = async (event) => {
 		return redirect(302, "/");
 	}
 
-	const addTabForm = await superValidate(zod4(addTabSchema));
 	const updateTabForm = await superValidate(zod4(updateTabSchema));
 	const addTuningForm = await superValidate(zod4(addTuningSchema));
 	const editTuningForm = await superValidate(zod4(editTuningSchema));
@@ -51,7 +42,6 @@ export const load: PageServerLoad = async (event) => {
 		tabs,
 		tunings,
 		instruments,
-		form: addTabForm,
 		updateTabForm,
 		addTuningForm,
 		editTuningForm,
@@ -67,102 +57,8 @@ export const actions: Actions = {
 
 		return redirect(302, "/");
 	},
-	addTab: async ({ request, locals }) => {
-		const form = await superValidate(request, zod4(addTabSchema));
-
-		if (!form.valid) {
-			return fail(400, { form });
-		}
-
-		if (!locals.user) {
-			return message(form, "You are not authorized to add this tab.", { status: 401 });
-		}
-
-		try {
-			let instrumentId: string | null = null;
-			const tuningId = form.data.tuning ?? null;
-
-			if (tuningId) {
-				const selectedTuning = await selectTuningById(db, tuningId, locals.user.id);
-
-				if (selectedTuning.length === 0 || !selectedTuning[0].instrumentId) {
-					return message(form, "Could not add the tab. Please try again.", { status: 400 });
-				}
-
-				instrumentId = selectedTuning[0].instrumentId;
-			}
-
-			await insertTab(db, {
-				song: form.data.song,
-				artist: form.data.artist ?? null,
-				instrumentId,
-				tuningId,
-				link: form.data.link ?? null,
-				userId: locals.user.id
-			});
-		} catch (error) {
-			Sentry.captureException(error);
-
-			return message(form, "Could not add the tab. Please try again.", { status: 500 });
-		}
-
-		return { form };
-	},
 	updateTab: updateTabAction,
 	deleteTab: deleteTabAction,
-	addTuning: async ({ request, locals }) => {
-		const form = await superValidate(request, zod4(addTuningSchema));
-
-		if (!form.valid) {
-			return fail(400, { form });
-		}
-
-		if (!locals.user) {
-			return message(form, "You are not authorized to add this tuning.", { status: 401 });
-		}
-
-		try {
-			const userInstruments = await selectInstruments(db, locals.user.id);
-			const instrumentIsOwned = userInstruments.some(
-				(instrument) => instrument.id === form.data.instrumentId
-			);
-
-			if (!instrumentIsOwned) {
-				return message(form, "Choose an instrument from your account", { status: 400 });
-			}
-
-			const existing = await selectUniqueTuning(
-				db,
-				locals.user.id,
-				form.data.instrumentId,
-				form.data.tuning
-			);
-
-			if (existing.length > 0) {
-				return message(form, "This tuning already exists", { status: 409 });
-			}
-
-			// const defaultInstrument = await selectDefaultInstrument(db, locals.user.id);
-
-			// if (defaultInstrument.length === 0) {
-			// 	return message(form, "No default instrument is configured.", { status: 400 });
-			// }
-
-			const result = await insertTuning(db, {
-				name: form.data.tuning,
-				userId: locals.user.id,
-				instrumentId: form.data.instrumentId,
-				notes: form.data.notes,
-				isDefault: false
-			});
-
-			return { form, newTuningId: result?.id };
-		} catch (error) {
-			Sentry.captureException(error);
-
-			return message(form, "Could not add the tuning. Please try again.", { status: 500 });
-		}
-	},
 	editTuning: async ({ request, locals }) => {
 		const form = await superValidate(request, zod4(editTuningSchema));
 

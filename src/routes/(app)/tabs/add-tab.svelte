@@ -42,11 +42,9 @@
 	let open = $state(false);
 	let onOpenChange = $state(() => (open = false));
 	let tuning = $state("");
+	let instrument = $state("");
 
 	let selectedTunings = $derived(tunings.filter((item) => item.instrumentId === instrument));
-	let instrument = $state(
-		instruments.find((item) => item.isDefault)?.id ?? instruments[0]?.id ?? ""
-	);
 	let defaultTuning = $derived(
 		selectedTunings.find((tuning) => tuning.isDefault) ?? selectedTunings[0]
 	);
@@ -54,33 +52,61 @@
 	const form = superForm(
 		untrack(() => initialForm),
 		{
-			validators: zod4Client(addTabSchema),
-			onSubmit() {
-				loading = true;
-			},
-			onResult: async ({ result }) => {
-				loading = false;
-
-				if (result.type === "success") {
-					form.reset();
-					await closeAddDialog(true);
-					toast.success("Tab added successfully");
-				}
-			},
-			onUpdated({ form: _form }) {
-				if (!_form.valid && _form.message) {
-					toast.error(_form.message);
-				}
-			}
+			validators: zod4Client(addTabSchema)
 		}
 	);
-	const { form: formData, enhance } = form;
+
+	const { form: formData } = form;
+
+	async function handleSubmit(event: SubmitEvent) {
+		event.preventDefault();
+
+		const formElement = event.currentTarget as HTMLFormElement;
+		const parsed = addTabSchema.safeParse(Object.fromEntries(new FormData(formElement)));
+
+		if (!parsed.success) {
+			toast.error(parsed.error.issues[0]?.message ?? "Check the tab details and try again.");
+			return;
+		}
+
+		loading = true;
+
+		try {
+			const response = await fetch("/api/tabs", {
+				method: "POST",
+				body: new FormData(formElement)
+			});
+
+			const result: { message?: string } = await response.json();
+
+			if (!response.ok) {
+				toast.error(result.message ?? "Could not add the tab. Please try again.");
+				return;
+			}
+
+			form.reset();
+			await closeAddDialog(true);
+			toast.success("Tab added successfully");
+		} catch {
+			toast.error("Could not add the tab. Please try again.");
+		} finally {
+			loading = false;
+		}
+	}
 
 	$effect(() => {
 		const tuningIsAvailable = selectedTunings.some((item) => item.id === tuning);
 
 		if (!tuningIsAvailable) {
 			tuning = defaultTuning?.id ?? "";
+		}
+	});
+
+	$effect(() => {
+		const instrumentIsAvailable = instruments.some((item) => item.id === instrument);
+
+		if (!instrumentIsAvailable) {
+			instrument = instruments.find((item) => item.isDefault)?.id ?? instruments[0]?.id ?? "";
 		}
 	});
 </script>
@@ -102,7 +128,7 @@
 			<Dialog.Title class="font-mono uppercase tracking-widest text-base">Add tab</Dialog.Title>
 		</Dialog.Header>
 
-		<form method="POST" action="?/addTab" use:enhance class="mt-4 space-y-4">
+		<form onsubmit={handleSubmit} class="mt-4 space-y-4">
 			<Form.Field {form} name="song">
 				<Form.Control>
 					{#snippet children({ props })}

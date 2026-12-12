@@ -1,5 +1,10 @@
 <script lang="ts">
-	let { id, isFavorite }: { id: string; isFavorite?: boolean } = $props();
+	import { invalidateAll } from "$app/navigation";
+	let {
+		id,
+		isFavorite,
+		iconClass = "translate-y-0.5"
+	}: { id: string; isFavorite?: boolean; iconClass?: string } = $props();
 
 	let loading = $state(false);
 
@@ -19,11 +24,7 @@
 			});
 
 			if (response.ok) {
-				await fetch(window.location.href, {
-					headers: { "x-sveltekit-load": "true" }
-				}).catch(() => {});
-
-				window.location.reload();
+				await invalidateAll();
 			}
 		} finally {
 			loading = false;
@@ -42,6 +43,6 @@
 		src={isFavorite ? "/heart-active.svg" : "/heart.svg"}
 		alt=""
 		aria-hidden="true"
-		class="size-4 translate-y-0.5"
+		class={`size-4 ${iconClass}`}
 	/>
 </button>

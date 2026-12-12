@@ -153,6 +153,12 @@ export const toggleFavoriteSchema = z.object({
 	id: z.string().uuid()
 });
 
+export const completeOnboardingSchema = z.object({
+	instrument: z.enum(["Guitar", "Bass"]),
+	tuningName: z.string().trim().min(1).max(100),
+	notes: z.string().trim().min(1).max(100)
+});
+
 export type LoginSchema = typeof loginSchema;
 export type SignupSchema = typeof signupSchema;
 export type AddTabSchema = typeof addTabSchema;
@@ -164,3 +170,4 @@ export type ChangeEmailSchema = typeof changeEmailSchema;
 export type NewPasswordSchema = typeof changePasswordSchema;
 export type AddTuningSchema = typeof addTuningSchema;
 export type EditTuningSchema = typeof editTuningSchema;
+export type CompleteOnboardingSchema = typeof completeOnboardingSchema;

@@ -2,6 +2,7 @@
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
+	import { onMount } from "svelte";
 
 	import * as Avatar from "$lib/components/ui/avatar";
 	import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
@@ -12,6 +13,9 @@
 	import LogOutAlert from "./log-out-alert.svelte";
 
 	let { data, children } = $props();
+
+	const shortcutsStorageKey = $derived(`tablaturedb:shortcuts-enabled:${data.user.id}`);
+	let shortcutsEnabled = $state(false);
 
 	const initials = $derived(
 		(data.user.name || data.user.email)
@@ -27,27 +31,71 @@
 
 		if (path === "/tabs") return "Tab library";
 		if (path === "/favorites") return "Favorites";
-		if (path.startsWith("/settings/")) return "Settings";
+		if (path === "/settings/account") return "Account";
+		if (path.startsWith("/settings/")) return "Your setup";
 		return "";
 	});
 
 	let showLogOutAlert = $state(false);
 	const closeLogOutAlert = () => (showLogOutAlert = false);
+
+	function handleKeyboardShortcuts(event: KeyboardEvent) {
+		if (!shortcutsEnabled) return;
+
+		if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+		const target = event.target;
+
+		if (
+			target instanceof HTMLElement &&
+			target.closest(
+				"input, textarea, select, [contenteditable='true'], [role='dialog'], [role='menu'], [role='menuitem']"
+			)
+		)
+			return;
+
+		if (document.querySelector("[role='dialog'], [role='menu']")) return;
+
+		if (event.key === "/") {
+			const search = document.querySelector<HTMLInputElement>("[data-shortcut-search]");
+			if (!search) return;
+
+			event.preventDefault();
+			search.focus();
+		} else if (event.key.toLowerCase() === "n") {
+			event.preventDefault();
+			goto(resolve("/tabs?add=1"));
+		} else if (event.key.toLowerCase() === "f") {
+			event.preventDefault();
+			goto(resolve("/favorites"));
+		} else if (event.key.toLowerCase() === "t") {
+			event.preventDefault();
+			goto(resolve("/tabs"));
+		}
+	}
+
+	onMount(() => {
+		shortcutsEnabled = localStorage.getItem(shortcutsStorageKey) !== "false";
+	});
 </script>
+
+<svelte:window onkeydown={handleKeyboardShortcuts} />
 
 <Sidebar.Provider>
 	<Sidebar.Root class="p-4 sm:px-6 sm:py-0">
 		<Sidebar.Content>
 			<Sidebar.Header>
-				<h1 class="font-mono text-2xl tracking-widest font-light uppercase">
-					Tablature<span class="text-primary">db</span>
-				</h1>
-				<div class="flex">
-					<div class="size-4 border-l border-b"></div>
-					<h4 class="block mt-1 pl-2 font-mono tracking-widest text-sm text-white/50 uppercase">
-						{currentSection}
-					</h4>
-				</div>
+				<a href={resolve("/")} class="hover:cursor-pointer">
+					<h1 class="font-mono text-2xl tracking-widest font-light uppercase">
+						Tablature<span class="text-primary">db</span>
+					</h1>
+					<div class="flex">
+						<div class="size-4 border-l border-b"></div>
+						<h4 class="block mt-1 pl-2 font-mono tracking-widest text-sm text-white/50 uppercase">
+							{currentSection}
+						</h4>
+					</div>
+				</a>
 			</Sidebar.Header>
 
 			<Button
@@ -83,8 +131,50 @@
 					</div>
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Content class="bg-[#0a0a0a] font-sans">
-					<DropdownMenu.Item onSelect={() => goto(resolve("/tabs?add=1"))}>
-						Add tab
+					<DropdownMenu.Sub>
+						<DropdownMenu.SubTrigger
+							class="min-h-10 rounded-none hover:bg-transparent hover:text-primary focus:border-l focus:border-primary focus:bg-transparent focus:text-primary data-open:bg-transparent data-open:text-primary"
+							>Keyboard shortcuts</DropdownMenu.SubTrigger
+						>
+						<DropdownMenu.Portal>
+							<DropdownMenu.SubContent class="z-50 min-w-42 bg-[#0a0a0a] font-sans ml-3">
+								<DropdownMenu.Item disabled class="justify-between data-disabled:opacity-100">
+									Focus search
+									<DropdownMenu.Shortcut>/</DropdownMenu.Shortcut>
+								</DropdownMenu.Item>
+								<DropdownMenu.Item disabled class="justify-between data-disabled:opacity-100">
+									Add a tab
+									<DropdownMenu.Shortcut>N</DropdownMenu.Shortcut>
+								</DropdownMenu.Item>
+								<DropdownMenu.Item disabled class="justify-between data-disabled:opacity-100">
+									Open tab library
+									<DropdownMenu.Shortcut>T</DropdownMenu.Shortcut>
+								</DropdownMenu.Item>
+								<DropdownMenu.Item disabled class="justify-between data-disabled:opacity-100">
+									Open favorites
+									<DropdownMenu.Shortcut>F</DropdownMenu.Shortcut>
+								</DropdownMenu.Item>
+								<DropdownMenu.Separator />
+
+								<DropdownMenu.CheckboxItem
+									checked={shortcutsEnabled}
+									onCheckedChange={(checked) => {
+										shortcutsEnabled = checked;
+										localStorage.setItem(shortcutsStorageKey, String(checked));
+									}}
+									class={[
+										"min-h-10 rounded-none border-l border-transparent font-sans text-xs",
+										"focus:border-l focus:border-primary focus:bg-transparent focus:text-primary focus:**:text-primary",
+										shortcutsEnabled ? "text-primary" : "text-foreground"
+									]}
+								>
+									Enable keyboard shortcuts
+								</DropdownMenu.CheckboxItem>
+							</DropdownMenu.SubContent>
+						</DropdownMenu.Portal>
+					</DropdownMenu.Sub>
+					<DropdownMenu.Item onSelect={() => goto(resolve("/settings/account"))}>
+						Account
 					</DropdownMenu.Item>
 					<DropdownMenu.Separator />
 					<DropdownMenu.Item onSelect={() => (showLogOutAlert = true)}>Log out</DropdownMenu.Item>

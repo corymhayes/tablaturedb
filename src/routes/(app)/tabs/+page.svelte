@@ -116,6 +116,7 @@
 				placeholder="Search tabs"
 				bind:value={searchTerm}
 				class="text-sm mb-0 tracking-normal"
+				data-shortcut-search
 			/>
 			<InputGroup.Addon>
 				<img src="/magnifying-glass.svg" alt="" class="w-4" />
@@ -169,7 +170,7 @@
 	instruments={data.instruments}
 />
 
-<WelcomeGuide userId={data.user.id} hasTabs={data.tabs.length > 0} />
+<WelcomeGuide userId={data.user.id} onboardingCompleted={data.onboardingCompleted} />
 
 {#snippet viewModeMenu()}
 	<DropdownMenu.Root>

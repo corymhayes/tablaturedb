@@ -21,8 +21,8 @@
 			activeIcon: "/heart-hover.svg"
 		},
 		{
-			name: "Settings",
-			href: "/settings/account",
+			name: "Your setup",
+			href: "/settings/tunings",
 			icon: "/gear-six.svg",
 			hoverIcon: "/gear-six-hover.svg",
 			activeIcon: "/gear-six-hover.svg"
@@ -34,8 +34,8 @@
 	<ul class="flex flex-col gap-4">
 		{#each links as link (link.href)}
 			{@const isActive =
-				link.href === "/settings/account"
-					? page.url.pathname.startsWith("/settings/")
+				link.name === "Your setup"
+					? page.url.pathname.startsWith("/settings/") && page.url.pathname !== "/settings/account"
 					: page.url.pathname === link.href}
 
 			<li

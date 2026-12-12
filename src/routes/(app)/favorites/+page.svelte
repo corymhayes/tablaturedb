@@ -93,6 +93,7 @@
 				placeholder="Search tabs"
 				bind:value={searchTerm}
 				class="text-sm mb-0 tracking-normal"
+				data-shortcut-search
 			/>
 			<InputGroup.Addon>
 				<img src="/magnifying-glass.svg" alt="" class="w-4" />
